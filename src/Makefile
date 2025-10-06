@@ -5,10 +5,10 @@ CC = gcc
 
 all: takuzu
 
-hitori: takuzu.o grid.o grid_io.o
-	$(CC) $(CFLAGS) -o ../hitori $^
+takuzu: takuzu.o grid.o grid_io.o
+	$(CC) $(CFLAGS) -o ../takuzu $^
 
-hitori.o: takuzu.c $(INCLUDEDIR)/takuzu.h
+takuzu.o: takuzu.c $(INCLUDEDIR)/takuzu.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c $^
 
 grid.o: grid.c $(INCLUDEDIR)/grid.h
@@ -19,7 +19,7 @@ grid_io.o: grid_io.c $(INCLUDEDIR)/grid_io.h
 
 
 clean :
-	@rm -f *.o ../hitori ../include/*.gch
+	@rm -f *.o ../takuzu ../include/*.gch
 
 help :
 	@echo "Usage :"

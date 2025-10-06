@@ -149,20 +149,20 @@ bool is_consistent(grid_t *g) {
 
     for (int i=0;i < size; i++){
         for (int j = 1; j < size-1; j++) {
-            if (g->grid[i * size + (j-1)] == g->grid[i * size + j] == g->grid[i * size + (j+1)] == 0) { // trois 0 consécutifs (donc + que 2) dans la i-ème ligne
+            if ((g->grid[i * size + (j-1)] == 0) && (g->grid[i * size + j] == 0) && (g->grid[i * size + (j+1)] == 0)) { // trois 0 consécutifs (donc + que 2) dans la i-ème ligne
                 return false;
             }
-            if (g->grid[i * size + (j-1)] == g->grid[i * size + j] == g->grid[i * size + (j+1)] == 1) { // trois 1 consécutifs (donc + que 2) dans la i-ème ligne
+            if ((g->grid[i * size + (j-1)] == 1) && (g->grid[i * size + j] == 1) && (g->grid[i * size + (j+1)] == 1)) { // trois 1 consécutifs (donc + que 2) dans la i-ème ligne
                 return false;
             }
         }
     }
     for (int j=0;j < size; j++){
         for (int i = 1; i < size-1; i++) {
-            if (g->grid[(i-1) * size + j] == g->grid[i * size + j] == g->grid[(i+1) * size + j] == 0) { // trois 0 consécutifs (donc + que 2) dans la j-ème colonne
+            if ((g->grid[(i-1) * size + j] == 0) && (g->grid[i * size + j] == 0) && (g->grid[(i+1) * size + j] == 0)) { // trois 0 consécutifs (donc + que 2) dans la j-ème colonne
                 return false;
             }
-            if (g->grid[i * size + (j-1)] == g->grid[i * size + j] == g->grid[i * size + (j+1)] == 1) { // trois 1 consécutifs (donc + que 2) dans la j-ème colonne
+            if ((g->grid[i * size + (j-1)] == 1) && (g->grid[i * size + j] == 1) && (g->grid[i * size + (j+1)] == 1)) { // trois 1 consécutifs (donc + que 2) dans la j-ème colonne
                 return false;
             }
         }
@@ -195,7 +195,7 @@ bool is_valid(grid_t *g) {
     if(!is_consistent(g)) {
         return false;
     }
-    for (int e = 0; e++; e < size*size) { // parcours toutes les cellules du tableau de taille size*size (comme j'ai choisi de faire un tableau en 1D)
+    for (int e = 0; e < size*size; e++) { // parcours toutes les cellules du tableau de taille size*size (comme j'ai choisi de faire un tableau en 1D)
         if (e == '_') { // ça veut dire qu'une cellule n'a pas été remplie
             return false;
         }
