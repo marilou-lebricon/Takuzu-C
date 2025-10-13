@@ -19,13 +19,17 @@ void grid_allocate(grid_t *g, int size) {
     }
 }
 
-void grid_free(const grid_t *g) {
+void grid_free(const grid_t *g) { // 
     // Libère la mémoire si elle existe
     if (g->grid != NULL) {
         free(g->grid);
+        //g->grid = NULL;
     }
 }
-
+// /!\ : cela laisse g->grid pointant sur une zone libérée 
+//  → donc une future utilisation pourrait provoquer un bug (use-after-free).
+// il faudrait enlever le const devant grid_t et rajoutée la ligne laisée en commentaire : 'g->grid = NULL;'
+// a voir avec la prof car ça ne respecterait pas ce qui a été demandé dans la consigne
 
 void grid_print(const grid_t *g, FILE *fd) {
     int size = g->size;
@@ -61,7 +65,8 @@ void set_cell(int i, int j, grid_t *g, char v) {
         fprintf(stderr, "Erreur : le caractère dans la cellule n'est pas valide.\n");
         exit(EXIT_FAILURE);
     }
-     g->grid[i * size + j] = v; // la cellule prend la valeur v si tout est correct juste avant
+    // printf("set_cell(%d, %d, '%c')\n", i, j, v); // <-- debug
+    g->grid[i * size + j] = v; // la cellule prend la valeur v si tout est correct juste avant
 }
 
 
@@ -117,14 +122,14 @@ bool is_consistent(grid_t *g) {
         int compteur_line_0 = 0;
         int compteur_line_1 = 0;
         for (int j = 0; j < size; j++) {
-            if (g->grid[i * size + j] == 0) {
+            if (g->grid[i * size + j] == '0') {
                 compteur_line_0 += 1;
             }
-            if (g->grid[i * size + j] == 1) {
+            if (g->grid[i * size + j] == '1') {
                 compteur_line_1 += 1;
             }
         }
-        if (compteur_line_0 <= 1/2*size || compteur_line_1 <= 1/2*size){
+        if (compteur_line_0 > size/2 || compteur_line_1 > size/2){
             return false;
         }
     }
@@ -133,14 +138,14 @@ bool is_consistent(grid_t *g) {
         int compteur_col_0 = 0;
         int compteur_col_1 = 0;
         for (int i = 0; i < size; i++) {
-            if (g->grid[i * size + j] == 0) {
+            if (g->grid[i * size + j] == '0') {
                 compteur_col_0 += 1;
             }
-            if (g->grid[i * size + j] == 1) {
+            if (g->grid[i * size + j] == '1') {
                 compteur_col_1 += 1;
             }
         }
-        if (compteur_col_0 <= 1/2*size || compteur_col_1 <= 1/2*size){
+        if (compteur_col_0 > size/2 || compteur_col_1 > size/2){
             return false;
         }
     }
@@ -149,20 +154,20 @@ bool is_consistent(grid_t *g) {
 
     for (int i=0;i < size; i++){
         for (int j = 1; j < size-1; j++) {
-            if ((g->grid[i * size + (j-1)] == 0) && (g->grid[i * size + j] == 0) && (g->grid[i * size + (j+1)] == 0)) { // trois 0 consécutifs (donc + que 2) dans la i-ème ligne
+            if ((g->grid[i * size + (j-1)] == '0') && (g->grid[i * size + j] == '0') && (g->grid[i * size + (j+1)] == '0')) { // trois 0 consécutifs (donc + que 2) dans la i-ème ligne
                 return false;
             }
-            if ((g->grid[i * size + (j-1)] == 1) && (g->grid[i * size + j] == 1) && (g->grid[i * size + (j+1)] == 1)) { // trois 1 consécutifs (donc + que 2) dans la i-ème ligne
+            if ((g->grid[i * size + (j-1)] == '1') && (g->grid[i * size + j] == '1') && (g->grid[i * size + (j+1)] == '1')) { // trois 1 consécutifs (donc + que 2) dans la i-ème ligne
                 return false;
             }
         }
     }
     for (int j=0;j < size; j++){
         for (int i = 1; i < size-1; i++) {
-            if ((g->grid[(i-1) * size + j] == 0) && (g->grid[i * size + j] == 0) && (g->grid[(i+1) * size + j] == 0)) { // trois 0 consécutifs (donc + que 2) dans la j-ème colonne
+            if ((g->grid[(i-1) * size + j] == '0') && (g->grid[i * size + j] == '0') && (g->grid[(i+1) * size + j] == '0')) { // trois 0 consécutifs (donc + que 2) dans la j-ème colonne
                 return false;
             }
-            if ((g->grid[i * size + (j-1)] == 1) && (g->grid[i * size + j] == 1) && (g->grid[i * size + (j+1)] == 1)) { // trois 1 consécutifs (donc + que 2) dans la j-ème colonne
+            if ((g->grid[i * size + (j-1)] == '1') && (g->grid[i * size + j] == '1') && (g->grid[i * size + (j+1)] == '1')) { // trois 1 consécutifs (donc + que 2) dans la j-ème colonne
                 return false;
             }
         }
@@ -196,7 +201,7 @@ bool is_valid(grid_t *g) {
         return false;
     }
     for (int e = 0; e < size*size; e++) { // parcours toutes les cellules du tableau de taille size*size (comme j'ai choisi de faire un tableau en 1D)
-        if (e == '_') { // ça veut dire qu'une cellule n'a pas été remplie
+        if (g->grid[e] == '_') { // ça veut dire qu'une cellule n'a pas été remplie
             return false;
         }
     }
