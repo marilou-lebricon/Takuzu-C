@@ -6,8 +6,8 @@
 #include <stdio.h>
 
 typedef struct {
-int size; // Number of elements in a row  // Number of elements in a row (donc la largeur)
-char *grid; // Pointer to the grid  // Tableau 1D représentant une grille 2D
+int size; // Number of elements in a row  (donc la largeur)
+char *grid; // Pointer to the grid  (Tableau 1D représentant une grille 2D)
 } grid_t;
 
 

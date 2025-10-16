@@ -1,5 +1,7 @@
 #include "grid_io.h"
 
+#define MAX_GRID_SIZE 64
+
 
 bool valid_grid_size(int size) {
     return size == 4 || size == 8 || size == 16 || size == 32 || size == 64;
