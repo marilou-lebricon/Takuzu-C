@@ -52,7 +52,7 @@ void process_line(grid_t *g, char *line, int line_length, int index_significativ
 void file_parser(grid_t *g, char *filename) {
     FILE *file = fopen(filename, "r");
     if (!file) {
-        fprintf(stderr, "Erreur : impossible d'ouvrir le fichier %s.\n", filename);
+        fprintf(stderr, "Error: cannot open file %s.\n", filename);
         exit(EXIT_FAILURE);
     }
 
@@ -114,11 +114,7 @@ void file_parser(grid_t *g, char *filename) {
             }
             exit(EXIT_FAILURE);
         }
-
-        if (check_char(c)) {
-            last_was_separator = false;
-        }
-
+        
         // Vérifier caractères valides
         if (!check_char(c)) {
             fprintf(stderr, "takuzu: error: '%s': wrong character '%c' at line %d!\n", filename, c, index_file_line);
@@ -128,6 +124,10 @@ void file_parser(grid_t *g, char *filename) {
                 grid_allocated = false;
             }
             exit(EXIT_FAILURE);
+        }
+        // vérification avec check_char si c est '0' ou '1' ou '_' alors on reinititalise last_separator à false pour la suite
+        else { 
+            last_was_separator = false;
         }
 
         if (determined_size && index_significative_char >= grid_size) {

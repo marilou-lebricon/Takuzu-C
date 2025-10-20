@@ -89,7 +89,9 @@ char get_cell(int i, int j, grid_t *g) {
 bool two_similar_line(int i1, int i2, grid_t *g) {
     int size = g->size;
     int j = 0;
-    while(j<size && (g->grid[i1 * size + j] == g->grid[i2 * size + j])) {
+    /* si il y a encore des cellules vides dans la ligne, la grille n'a pas finie d'être remplie,
+        on ne peut pas conclure si les colonnes sont égales ou pas */
+    while(j<size && (g->grid[i1 * size + j] == g->grid[i2 * size + j]) && g->grid[i1 * size + j] != '_') {
         j++;
         if (j == size) { // ça veut dire qu'on a vérifié tous les éléments des lignes i1 et i2 et qu'ils étaient égaux aux mêmes positions j comme on est pas sorti de la boucle
             return true; // donc les deux lignes sont similaires
@@ -101,7 +103,9 @@ bool two_similar_line(int i1, int i2, grid_t *g) {
 bool two_similar_col(int j1, int j2, grid_t *g) {
     int size = g->size;
     int i = 0;
-    while(i<size && (g->grid[i * size + j1] == g->grid[i * size + j2])) {
+    /* si il y a encore des cellules vides dans la colonnes, la grille n'a pas finie d'être remplie,
+        on ne peut pas conclure si les colonnes sont égales ou pas */
+    while(i<size && (g->grid[i * size + j1] == g->grid[i * size + j2]) && (g->grid[i*size + j1])!='_') {
         i++;
         if (i == size) { // ça veut dire qu'on a vérifié tous les éléments des colonnes j1 et j2 et qu'ils étaient égaux aux mêmes positions i comme on est pas sorti de la boucle
             return true; // donc les deux colonnes sont similaires
@@ -151,7 +155,7 @@ bool is_consistent(grid_t *g) {
     }
 
     // b : regarde si il y à + de deux 0 (resp. 1) consécutifs dans chaque ligne / colonne
-
+    // Dans chaque ligne :
     for (int i=0;i < size; i++){
         for (int j = 1; j < size-1; j++) {
             if ((g->grid[i * size + (j-1)] == '0') && (g->grid[i * size + j] == '0') && (g->grid[i * size + (j+1)] == '0')) { // trois 0 consécutifs (donc + que 2) dans la i-ème ligne
@@ -162,12 +166,13 @@ bool is_consistent(grid_t *g) {
             }
         }
     }
+    // Dans chaque colonne :
     for (int j=0;j < size; j++){
         for (int i = 1; i < size-1; i++) {
             if ((g->grid[(i-1) * size + j] == '0') && (g->grid[i * size + j] == '0') && (g->grid[(i+1) * size + j] == '0')) { // trois 0 consécutifs (donc + que 2) dans la j-ème colonne
                 return false;
             }
-            if ((g->grid[i * size + (j-1)] == '1') && (g->grid[i * size + j] == '1') && (g->grid[i * size + (j+1)] == '1')) { // trois 1 consécutifs (donc + que 2) dans la j-ème colonne
+            if ((g->grid[(i-1) * size + j] == '1') && (g->grid[i * size + j] == '1') && (g->grid[(i+1) * size + j] == '1')) { // trois 1 consécutifs (donc + que 2) dans la j-ème colonne
                 return false;
             }
         }
@@ -197,13 +202,14 @@ bool is_consistent(grid_t *g) {
 bool is_valid(grid_t *g) {
 
     int size = g->size;
-    if(!is_consistent(g)) {
-        return false;
-    }
+
     for (int e = 0; e < size*size; e++) { // parcours toutes les cellules du tableau de taille size*size (comme j'ai choisi de faire un tableau en 1D)
         if (g->grid[e] == '_') { // ça veut dire qu'une cellule n'a pas été remplie
             return false;
         }
+    }
+    if(!is_consistent(g)) {
+        return false;
     }
     return true;
 }

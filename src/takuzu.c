@@ -108,12 +108,60 @@ int main(int argc, char **argv) {
         }
         config.input_file = argv[optind];
         // On ne fait rien avec ce fichier pour l’instant, car la consigne dit que les actions peuvent être vides
-    }
 
-    // Nettoyage
-    if (config.output_stream != stdout) {
-        fclose(config.output_stream);
-    }
 
-    return EXIT_SUCCESS;
+        // TEST : file parser :
+
+        grid_t g = {.grid = NULL, .size = 0};
+
+        file_parser(&g, config.input_file);  // Charge la grille
+
+        printf("Grid loaded from %s:\n\n", config.input_file);
+        grid_print(&g, stdout);  // Affiche la grille
+
+        printf("\n");
+
+        if (!is_consistent(&g)) {
+            fprintf(stderr, "Error: The input grid is not consistent.\n");
+            grid_free(&g);
+            return EXIT_FAILURE;
+        }
+
+
+
+        bool changed = false;
+        do { // boucle do while pour appliquer toutes les heuristiques une première fois ...
+            changed = apply_heuristics(&g);
+        } while(changed); // ... puis recommence tant que la grille est modifiée par les heuristiques
+
+        // Après application des heuristiques, on vérifie une nouvelle fois la consistence
+        if (!is_consistent(&g)) {
+            fprintf(stderr, "Error: The grid inconsistent after heuristics.\n");
+            grid_free(&g);
+            return EXIT_FAILURE;
+
+        } else {
+            printf("The grid is consistent after heuristics!\n");
+
+        // Ici, la grille est consistante et simplifiée par heuristiques, on considère que c’est un succès
+        printf("Grid simplified successfully.\n");
+
+        // affichage de la grille finale
+        printf("Here is the simplified grid:\n\n");
+        grid_print(&g, stdout);
+
+        grid_free(&g); // Libère la mémoire si elle a été allouée
+
+        }
+
+        // FIN DU TEST
+
+        // Nettoyage
+        if (config.output_stream != stdout) {
+            fclose(config.output_stream);
+        }
+
+        return EXIT_SUCCESS;
+    }
 }
+

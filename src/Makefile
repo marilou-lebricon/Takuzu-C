@@ -9,20 +9,20 @@ takuzu: takuzu.o grid.o grid_io.o heuristics.o
 	$(CC) $(CFLAGS) -o ../takuzu $^
 
 takuzu.o: takuzu.c $(INCLUDEDIR)/takuzu.h
-	$(CC) $(CFLAGS) $(CPPFLAGS) -c $^
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c takuzu.c
 
 grid.o: grid.c $(INCLUDEDIR)/grid.h
-	$(CC) $(CFLAGS) $(CPPFLAGS) -c $^
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c grid.c
 
 grid_io.o: grid_io.c $(INCLUDEDIR)/grid_io.h
-	$(CC) $(CFLAGS) $(CPPFLAGS) -c $^
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c grid_io.c
 
 heuristics.o: heuristics.c $(INCLUDEDIR)/heuristics.h
-	$(CC) $(CFLAGS) $(CPPFLAGS) -c $^
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c heuristics.c
 
 
 clean :
-	@rm -f *.o ../takuzu ../include/*.gch
+	@rm -f *.o ../takuzu
 
 help :
 	@echo "Usage :"

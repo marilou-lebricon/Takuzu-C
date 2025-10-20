@@ -9,9 +9,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-bool two_consective_zeros(grid_t *g);
-bool two_consective_ones(grid_t *g);
-bool all_zeros(grid_t *g);
-bool all_ones(grid_t *g);
+// Fonctions appelées depuis d'autres fichiers :
+
+bool apply_heuristics(grid_t *g);  // à appeler depuis le main
 
 #endif /* HEURISTICS_H */
