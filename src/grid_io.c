@@ -8,9 +8,9 @@ bool valid_grid_size(int size) {
 
 /* 
 Paramètres de process_line :
-grid_t *g,                      // La grille dans laquelle on stocke les données
-char *line,                     // Ligne à traiter (caractères significatifs uniquement)
-int line_length,                // Nombre de caractères significatifs dans cette ligne
+grid_t *g,                     // La grille dans laquelle on stocke les données
+char *line,                    // Ligne à traiter (caractères significatifs uniquement)
+int line_length,               // Nombre de caractères significatifs dans cette ligne
 int index_significative_line,  // Indice de la ligne dans la grille
 bool *determined_size,         // Est-ce que la taille de la grille est déjà connue ?
 int *grid_size,                // Taille de la grille (sera déterminée dynamiquement)

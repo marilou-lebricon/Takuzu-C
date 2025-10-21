@@ -1,9 +1,9 @@
 #ifndef GRID_H
 #define GRID_H
 
-#include <stdbool.h>
-#include <stdlib.h>
-#include <stdio.h>
+#include <stdbool.h> // pour les bool
+#include <stdlib.h> // pour FILE* dans grid_print
+#include <stdio.h> // pour size_t, malloc etc.
 
 typedef struct {
 int size; // Number of elements in a row  (donc la largeur)

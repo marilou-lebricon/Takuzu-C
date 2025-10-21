@@ -8,7 +8,7 @@ void grid_allocate(grid_t *g, int size) {
     g->grid = calloc(size*size, sizeof(char));
     //ça cré la place dans notre liste pour nos size*size char à venir dedans 
     if (g->grid == NULL) { // Vérifie si l'allocation a échoué 
-        fprintf(stderr, "Erreur : échec de l'allocation mémoire pour la grille.\n");
+        fprintf(stderr, "takuzu: error: memory allocation failed for grid!\n");
         exit(EXIT_FAILURE);
     }
 
@@ -52,11 +52,11 @@ bool check_char(const char c) {
 void set_cell(int i, int j, grid_t *g, char v) {
     int size = g->size;
     if (i<0 || i>=size || j<0 || j>=size) {
-        fprintf(stderr, "Erreur : indices de la cellules en dehors des dimensions de la grille.\n");
+        fprintf(stderr, "takuzu: error: cell indices (%d, %d) out of bounds for grid of size %d!\n", i, j, g->size);
         exit(EXIT_FAILURE);
     }
     if (check_char(v) == false) {
-        fprintf(stderr, "Erreur : le caractère dans la cellule n'est pas valide.\n");
+        fprintf(stderr, "takuzu: error: invalid character '%c' in cell (%d, %d)!\n", v, i, j);
         exit(EXIT_FAILURE);
     }
     g->grid[i * size + j] = v; // la cellule prend la valeur v si tout est correct juste avant
@@ -66,11 +66,11 @@ void set_cell(int i, int j, grid_t *g, char v) {
 char get_cell(int i, int j, grid_t *g) {
     int size = g->size;
     if (i<0 || i>=size || j<0 || j>=size) {
-        fprintf(stderr, "Erreur : indices de la cellules en dehors des dimensions de la grille.\n");
+        fprintf(stderr, "takuzu: error: cell indices (%d, %d) out of bounds for grid of size %d!\n", i, j, g->size);
         exit(EXIT_FAILURE);
     }
     if (check_char(g->grid[i * size + j]) == false) {
-        fprintf(stderr, "Erreur : le caractère dans la cellule n'est pas valide.\n");
+        fprintf(stderr, "takuzu: error: invalid character '%c' found in cell (%d, %d)!\n", g->grid[i * g->size + j], i, j);
         exit(EXIT_FAILURE);
     }
     return g->grid[i * size + j];
@@ -128,7 +128,7 @@ bool is_consistent(grid_t *g) {
                 compteur_line_1 += 1;
             }
         }
-        if (compteur_line_0 > size/2 || compteur_line_1 > size/2){
+        if (compteur_line_0 > size/2 || compteur_line_1 > size/2) {
             return false;
         }
     }
@@ -144,7 +144,7 @@ bool is_consistent(grid_t *g) {
                 compteur_col_1 += 1;
             }
         }
-        if (compteur_col_0 > size/2 || compteur_col_1 > size/2){
+        if (compteur_col_0 > size/2 || compteur_col_1 > size/2) {
             return false;
         }
     }
