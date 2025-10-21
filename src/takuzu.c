@@ -1,7 +1,8 @@
 #include "takuzu.h"
-#include "grid.h"
-#include "grid_io.h"
-#include "heuristics.h"
+
+
+// Déclaration du typedef ici car la structure est uniquement utilisée dans takuzu.c
+// inutile donc de l'exposer dans takuzu.h
 
 typedef struct {
     bool all;
@@ -110,7 +111,7 @@ int main(int argc, char **argv) {
         // On ne fait rien avec ce fichier pour l’instant, car la consigne dit que les actions peuvent être vides
 
 
-        // TEST : file parser :
+        // DEBUT DU TEST :
 
         grid_t g = {.grid = NULL, .size = 0};
 
@@ -136,7 +137,7 @@ int main(int argc, char **argv) {
 
         // Après application des heuristiques, on vérifie une nouvelle fois la consistence
         if (!is_consistent(&g)) {
-            fprintf(stderr, "Error: The grid inconsistent after heuristics.\n");
+            fprintf(stderr, "Error: The grid is inconsistent after heuristics.\n");
             grid_free(&g);
             return EXIT_FAILURE;
 
@@ -145,6 +146,10 @@ int main(int argc, char **argv) {
 
         // Ici, la grille est consistante et simplifiée par heuristiques, on considère que c’est un succès
         printf("Grid simplified successfully.\n");
+
+        if (is_valid(&g)) { // Vérification de la validité de la grille (rarement le cas à ce stade après avoir juste appliquer les heuristics)
+            printf("In addition to being simplified, the grid is valid!\n");
+        }
 
         // affichage de la grille finale
         printf("Here is the simplified grid:\n\n");

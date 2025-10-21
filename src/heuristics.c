@@ -1,10 +1,14 @@
 #include "heuristics.h"
-#include "grid.h"
+
+/* Les deux heuristiques suivantes : two_consecutive_zeros_ones et half_zeros_ones 
+sont les deux heuriistiques obligatoires pour respecter la consigne de la sous-tâche 5.
+Apply_heuristics : est la fonction (également obligatoire) pour appliquer chaque heuristique à la grille.
 
 
-
-/* Les deux heuristiques suivantes : two_consecutive_zeros_ones et all_zeros_ones 
-sont les deux heuriistiques obligatoires pour respecter la consigne de la sous-tâche 5 :
+Heuristique 1 : two_consecutive_zeros_ones :
+regarde dans chaque ligne (resp. colonne) si il y a deux '0' (resp. '1') consécutifs,
+dans ce cas si la case avant les deux '0' (resp. '1') est vide ('_') alors cette case sera remplie par un '1' (resp. '0'),
+de même pour la case après les deux '0' (resp. '1') consécutifs
 */
 
 bool two_consecutive_zeros_ones(grid_t *g) {
@@ -101,55 +105,10 @@ void fill_column(grid_t *g, int col, char value, bool *changed) { // rempli les 
     }
 }
 
-bool all_zeros_ones(grid_t *g) {
-
-    int size = g->size;
-    bool changed_grid = false;
-
-    // pour chaque ligne
-    for (int i = 0; i < size; i++) {
-        int k0 = 0;
-        int k1 = 0;
-        // on vérifie chaque élément de la ligne i et tant qu'aucun élément n'est pas '0', k0 augmente
-        while ((k0 < size) && (g->grid[i * size + k0] != '0')) {
-            k0++;
-        }
-        if (k0==size) { // si k0 == size c'est que aucun élément est '0' dans la ligne
-            fill_line(g, i, '0', &changed_grid); // on rempli toutes les cellules vides avec '0'
-        }
-        // on vérifie chaque élément de la ligne i et tant qu'aucun élément n'est pas 1, k1 augmente
-        while ((k1 < size) && (g->grid[i * size + k1] != '1')) {
-            k1++;
-        }
-        if (k1==size) { // si k1 == size c'est que aucun élément est '0' dans la ligne
-            fill_line(g, i, '1', &changed_grid); // on rempli toutes les cellules vides avec '1'
-        }
-    }
-    // pour chaque colonne
-    for (int j = 0; j < size; j++) {
-        int k0 = 0;
-        int k1 = 0;
-        // on vérifie chaque élément de la colonne j et tant qu'aucun élément n'est pas '0' k0 augmente
-        while ((k0 < size) && (g->grid[k0 * size + j] != '0')) {
-            k0++;
-        }
-        if (k0==size) { // si k0 == size c'est que aucun élément est '0' dans la colonne
-            fill_column(g, j, '0', &changed_grid); // on rempli toutes les cellules vides avec '0'
-        }
-        // on vérifie chaque élément de la colonne j et tant qu'aucun élément n'est pas '1' k1 augmente
-        while ((k1 < size) && (g->grid[k1* size + j] != '1')) {
-            k1++;
-        }
-        if (k1==size) { // si k1 == size c'est que aucun élément est '0' dans la colonne
-            fill_column(g, j, '1', &changed_grid); // on rempli toutes les cellules vides avec '1'
-        }
-    }
-    return changed_grid; // false si l'heuristique n'a pas modifié la grille
-}
 
 
 /* 
-Heuristique bonus :
+Heuristique 2 : half_zeros_ones
 Je regarde si il y a dans la grille la moitié des cellules qui sont remplies par des '0' (respecivement des '1').
 Si c'est le cas, ça veut dire que le reste des cellules seront remplies par des '1' (respectivement des '0')
 pour assurer la consistence de la grille.
@@ -204,14 +163,69 @@ bool half_zeros_ones(grid_t *g) {
 }
 
 
+
+/*Heuristique bonus : sandwich_value :
+Regarde dans chaque ligne (resp. colonne) si une cellule vide '_' est comprise entre deux cellules
+contenant toutes les deux un '0' (resp. un '1'). 
+Dans ce cas la cellule vide '_' sera remplie par un '1' (resp. '0') */
+
+bool sandwich_value(grid_t *g) {
+    int size = g->size;
+    bool changed_grid = false;
+
+    // Pour les lignes :
+    for (int i = 0; i < size; i++) {
+        for (int j = 1; j < size-1; j++) {
+            // deux 0 consécutifs : 
+            if ((g->grid[i * size + j-1] == '0') && (g->grid[i * size + (j+1)] == '0')) {
+                // On vérifie entre les deux si on peut mettre un '1'
+                if (g->grid[i * size + j] == '_') {
+                    g->grid[i * size + j] = '1';
+                    changed_grid = true;
+                }
+            }
+            // deux 1 consécutifs : 
+            if ((g->grid[i * size + (j-1)] == '1') && (g->grid[i * size + (j+1)] == '1')) {
+                // On vérifie entre les deux si on peut mettre un '0'
+                if (g->grid[i * size + j] == '_') {
+                    g->grid[i * size + j] = '0';
+                    changed_grid = true;
+                }
+            }
+        }
+    }
+
+    // Pour les colonnes :
+    for (int j = 0; j < size; j++) {
+        for (int i = 1; i < size-1; i++) {
+            // deux 0 consécutifs : 
+            if ((g->grid[(i-1) * size + j] == '0') && (g->grid[(i+1) * size + j] == '0')) {
+                // On vérifie entre les deux si on peut mettre un '1'
+                if (g->grid[i * size + j] == '_') {
+                    g->grid[i * size + j] = '1';
+                    changed_grid = true;
+                }
+            }
+            // deux 1 consécutifs : 
+            if ((g->grid[(i-1) * size + j] == '1') && (g->grid[(i+1) * size + j] == '1')) {
+                // On vérifie entre les deux si on peut mettre un '0'
+                if (g->grid[i * size + j] == '_') {
+                    g->grid[i * size + j] = '0';
+                    changed_grid = true;
+                }
+            }
+        }
+    }
+    return changed_grid; // false si l'heuristique n'a pas modifié la grille
+}
+
+
 bool apply_heuristics(grid_t *g) { // fonction qui applique 1 fois chaque heuristique
     bool changed;
     changed = false;
     changed |= two_consecutive_zeros_ones(g);
     changed |= half_zeros_ones(g);
+    changed |= sandwich_value(g);
     return changed;
 }
-
-
-
 
