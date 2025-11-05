@@ -208,3 +208,40 @@ bool is_valid(grid_t *g) {
     }
     return true;
 }
+
+void grid_copy(grid_t *gs, grid_t *gd) {
+    
+    if (gs == NULL || gd == NULL) {
+        fprintf(stderr, "takuzu: error: null pointer passed to grid_copy!\n");
+        exit(EXIT_FAILURE);
+    }
+
+    if (gs->grid == NULL) {
+        fprintf(stderr, "takuzu: error: source grid has no allocated memory!\n");
+        exit(EXIT_FAILURE);
+    }
+
+    // Si la grille destination a déjà une mémoire allouée, on la libère
+    if (gd->grid != NULL) {
+        free(gd->grid);
+        gd->grid = NULL;
+    }
+
+    // Copie la taille
+    gd->size = gs->size;
+
+    // Alloue la mémoire pour la nouvelle grille
+    gd->grid = malloc(gd->size * gd->size * sizeof(char));
+    if (gd->grid == NULL) {
+        fprintf(stderr, "takuzu: error: memory allocation failed in grid_copy!\n");
+        exit(EXIT_FAILURE);
+    }
+
+    // Copie le contenu de la grille source
+    memcpy(gd->grid, gs->grid, gd->size * gd->size * sizeof(char)); // même rôle que le bloc en commentaire ci-dessous mais en plus compact et efficace
+    /*
+    for (int i = 0; i < gd->size * gd->size; i++) {
+        gd->grid[i] = gs->grid[i];
+    }
+    */
+}

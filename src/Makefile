@@ -5,7 +5,7 @@ CC = gcc
 
 all: takuzu
 
-takuzu: takuzu.o grid.o grid_io.o heuristics.o
+takuzu: takuzu.o grid.o grid_io.o heuristics.o generate.o solver.o
 	$(CC) $(CFLAGS) -o ../takuzu $^
 
 takuzu.o: takuzu.c $(INCLUDEDIR)/takuzu.h
@@ -20,6 +20,11 @@ grid_io.o: grid_io.c $(INCLUDEDIR)/grid_io.h
 heuristics.o: heuristics.c $(INCLUDEDIR)/heuristics.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c heuristics.c
 
+generate.o: generate.c $(INCLUDEDIR)/generate.h
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c generate.c
+
+solver.o: solver.c $(INCLUDEDIR)/solver.h
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c solver.c
 
 clean :
 	@rm -f *.o ../takuzu

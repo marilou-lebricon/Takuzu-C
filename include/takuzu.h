@@ -15,6 +15,7 @@
 #include "grid.h" // pour les headers, is_consistent, grit_t etc
 #include "grid_io.h" // pour le parser, etc
 #include "heuristics.h" // pour apply_heuristics
+#include "generate.h"
 
 
 #endif /* TAKUZU_H */

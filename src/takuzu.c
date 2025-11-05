@@ -37,6 +37,8 @@ int main(int argc, char **argv) {
         .output_stream = stdout // stdout par défaut
     };
 
+    srand(time(NULL)); // initialise la graine pour la génération aléatoire
+
     static struct option long_options[] = {
         {"help",     no_argument,       0, 'h'},
         {"all",      no_argument,       0, 'a'},
@@ -100,6 +102,26 @@ int main(int argc, char **argv) {
         printf("takuzu: warning: option 'unique' conflict with solver mode, exiting!\n");
         return EXIT_FAILURE;
     }
+
+    // Si en mode générateur (-g) :
+    if (config.generator_mode) {
+        grid_t g;
+        grid_allocate(&g, config.grid_size);
+
+        printf("Generating a Takuzu grid of size %d...\n", config.grid_size);
+        grid_generation(&g);
+
+        fprintf(config.output_stream, "Generated Takuzu grid of size %d:\n\n", config.grid_size);
+        grid_print(&g, config.output_stream);
+
+        grid_free(&g);
+
+        if (config.output_stream != stdout)
+            fclose(config.output_stream);
+
+        return EXIT_SUCCESS;
+    }
+
 
     // Si en mode solveur (par défaut), vérifier la présence d’un fichier d'entrée
     if (!config.generator_mode) {

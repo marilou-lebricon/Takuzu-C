@@ -4,10 +4,11 @@
 #include <stdbool.h> // pour les bool
 #include <stdlib.h> // pour FILE* dans grid_print
 #include <stdio.h> // pour size_t, malloc etc.
+#include <string.h> // pour utiliser memcpy dans grid_copy
 
 typedef struct {
-int size; // Number of elements in a row  (donc la largeur)
-char *grid; // Pointer to the grid  (Tableau 1D représentant une grille 2D)
+    int size; // Number of elements in a row  (donc la largeur)
+    char *grid; // Pointer to the grid  (Tableau 1D représentant une grille 2D)
 } grid_t;
 
 // Fonctions également utilisées en externe (dans d'autres fichiers que grid.c)
