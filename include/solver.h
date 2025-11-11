@@ -8,5 +8,6 @@ typedef struct {
 } choice_t;
 
 #include "grid.h" // contient la structure de grid_t
+#include "heuristics.h"
 
 #endif /* SOLVER_H */
