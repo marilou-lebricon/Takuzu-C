@@ -17,29 +17,29 @@ bool two_consecutive_zeros_ones(grid_t *g) {
 
     // Pour les lignes :
     for (int i = 0; i < size; i++) {
-        for (int j = 1; j < size-1; j++) {
+        for (int j = 0; j < size-1; j++) {
             // deux 0 consécutifs : 
-            if (((j + 2) < size )&& (g->grid[i * size + j] == '0') && (g->grid[i * size + (j+1)] == '0')) {
+            if (((g->grid[i * size + j] == '0') && (g->grid[i * size + (j+1)] == '0'))) {
                 // On vérifie à gauche si on peut mettre un '1'
-                if (g->grid[i * size + (j-1)] == '_') {
+                if ((j-1) >= 0 && g->grid[i * size + (j-1)] == '_') {
                     g->grid[i * size + (j-1)] = '1';
                     changed_grid = true;
                 }
                 // On vérifie à droite si on peut mettre un '1'
-                if (g->grid[i * size + (j+2)] == '_') {
+                if ((j+2) < size && g->grid[i * size + (j+2)] == '_') {
                     g->grid[i * size + (j+2)] = '1';
                     changed_grid = true;
                 }
             }
             // deux 1 consécutifs : 
-            if (((j + 2) < size )&& (g->grid[i * size + j] == '1') && (g->grid[i * size + (j+1)] == '1')) {
+            if ((g->grid[i * size + j] == '1') && (g->grid[i * size + (j+1)] == '1')) {
                 // On vérifie à gauche si on peut mettre un '0'
-                if (g->grid[i * size + (j-1)] == '_') {
+                if (((j-1) >= 0) && g->grid[i * size + (j-1)] == '_') {
                     g->grid[i * size + (j-1)] = '0';
                     changed_grid = true;
                 }
                 // On vérifie à droite si on peut mettre un '0'
-                if (g->grid[i * size + (j+2)] == '_') {
+                if (((j+2) < size ) && g->grid[i * size + (j+2)] == '_') {
                     g->grid[i * size + (j+2)] = '0';
                     changed_grid = true;
                 }
@@ -49,29 +49,29 @@ bool two_consecutive_zeros_ones(grid_t *g) {
 
     // Pour les colonnes :
     for (int j = 0; j < size; j++) {
-        for (int i = 1; i < size-1; i++) {
+        for (int i = 0; i < size-1; i++) {
             // deux 0 consécutifs : 
-            if (((i + 2) < size) && (g->grid[i * size + j] == '0') && (g->grid[(i+1) * size + j] == '0')) {
+            if ((g->grid[i * size + j] == '0') && (g->grid[(i+1) * size + j] == '0')) {
                 // On vérifie au dessus si on peut mettre un '1'
-                if (g->grid[(i-1) * size + j] == '_') {
+                if (((i-1) >= 0) && g->grid[(i-1) * size + j] == '_') {
                     g->grid[(i-1) * size + j] = '1';
                     changed_grid = true;
                 }
                 // On vérifie en dessous si on peut mettre un '1'
-                if (g->grid[(i+2) * size + j] == '_') {
+                if (((i+2) < size) && g->grid[(i+2) * size + j] == '_') {
                     g->grid[(i+2) * size + j] = '1';
                     changed_grid = true;
                 }
             }
             // deux 1 consécutifs : 
-            if (((i + 2) < size) && (g->grid[i * size + j] == '1') && (g->grid[(i+1) * size + j] == '1')) {
+            if ((g->grid[i * size + j] == '1') && (g->grid[(i+1) * size + j] == '1')) {
                 // On vérifie au dessus si on peut mettre un '0'
-                if (g->grid[(i-1) * size + j] == '_') {
+                if (((i-1) >= 0) && g->grid[(i-1) * size + j] == '_') {
                     g->grid[(i-1) * size + j] = '0';
                     changed_grid = true;
                 }
                 // On vérifie en dessous si on peut mettre un '0'
-                if (g->grid[(i+2) * size + j] == '_') {
+                if (((i+2) < size) && g->grid[(i+2) * size + j] == '_') {
                     g->grid[(i+2) * size + j] = '0';
                     changed_grid = true;
                 }

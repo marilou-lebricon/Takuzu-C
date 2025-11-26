@@ -151,12 +151,27 @@ int main(int argc, char **argv) {
         }
 
 
-
+        /*
         bool changed = false;
         do { // boucle do while pour appliquer toutes les heuristiques une première fois ...
             changed = apply_heuristics(&g);
         } while(changed); // ... puis recommence tant que la grille est modifiée par les heuristiques
+        */
 
+        //----------------------------------
+        grid_t *solution = grid_solver(&g, config.all ? 'A' : 'O');  // 'O' = une solution, 'A' = toutes solutions
+        if (solution) {
+            printf("Solution found:\n");
+            grid_print(solution, stdout);
+            free(solution->grid);
+            free(solution);
+        } else if (!config.all){
+            printf("No solution exists for this grid.\n");
+        }
+
+        //---------------------
+
+        /*
         // Après application des heuristiques, on vérifie une nouvelle fois la consistence
         if (!is_consistent(&g)) {
             fprintf(stderr, "Error: The grid is inconsistent after heuristics.\n");
@@ -169,6 +184,7 @@ int main(int argc, char **argv) {
         // Ici, la grille est consistante et simplifiée par heuristiques, on considère que c’est un succès
         printf("Grid simplified successfully.\n");
 
+
         if (is_valid(&g)) { // Vérification de la validité de la grille (rarement le cas à ce stade après avoir juste appliquer les heuristics)
             printf("In addition to being simplified, the grid is valid!\n");
         }
@@ -180,6 +196,7 @@ int main(int argc, char **argv) {
         grid_free(&g); // Libère la mémoire si elle a été allouée
 
         }
+        */
 
         // FIN DU TEST
 

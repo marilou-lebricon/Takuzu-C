@@ -16,6 +16,7 @@
 #include "grid_io.h" // pour le parser, etc
 #include "heuristics.h" // pour apply_heuristics
 #include "generate.h"
+#include "solver.h"
 
 
 #endif /* TAKUZU_H */

@@ -22,4 +22,6 @@ void set_cell(int i, int j, grid_t *g, char v); // utilisée dans grid_io.c
 bool is_consistent(grid_t *g); // utilisée dans takuzu.c
 bool is_valid(grid_t *g); // utilisée dans takuzu.c
 
+void grid_copy(grid_t *gs, grid_t *gd);
+
 #endif /* GRID_H */

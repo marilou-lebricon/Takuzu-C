@@ -10,4 +10,8 @@ typedef struct {
 #include "grid.h" // contient la structure de grid_t
 #include "heuristics.h"
 
+
+grid_t *grid_solver_backtrack_one_solution(grid_t *grid);
+grid_t *grid_solver(grid_t *grid, const char mode);
+
 #endif /* SOLVER_H */
