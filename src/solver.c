@@ -35,6 +35,7 @@ void grid_choice_print(const choice_t choice, FILE *fd) {
 
 */
 
+/*
 choice_t grid_choice(grid_t *grid) {
     if (grid == NULL || grid->grid == NULL) {
         fprintf(stderr, "takuzu: error: grid_choice called with unallocated grid!\n");
@@ -77,53 +78,53 @@ choice_t grid_choice(grid_t *grid) {
     fprintf(stderr, "takuzu: error: grid_choice failed unexpectedly!\n");
     exit(EXIT_FAILURE);
 }
+*/
 
-
-/* /////////////////////////////////////////////////////////////////////////////////
-
-static char list_zero_or_one[2] = {'0', '1'};
-
-static char zero_or_one() {
-    return list_zero_or_one[rand()%2]; // choisi aléatoirement un élément d'une liste donnée (tableau 1D) de taille n
-}
-
-static int aleatory_value_intList(int *list, int size) {
-
-    if (size <= 0) {
-        fprintf(stderr, "takuzu: error: empty list in aleatory_value_intList\n");
+choice_t grid_choice(grid_t *grid) {
+    if (!grid || !grid->grid) {
+        fprintf(stderr, "takuzu: error: grid_choice called with unallocated grid!\n");
         exit(EXIT_FAILURE);
     }
-    return list[rand()%size];
+
+    int size = grid->size;
+    int min_neighbors = size * size; // init grand
+    int best_i = -1, best_j = -1;
+
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            if (grid->grid[i * size + j] != '_')
+                continue;
+
+            // compter les voisins libres autour
+            int free_neighbors = 0;
+            if (i > 0 && grid->grid[(i-1)*size + j] == '_') free_neighbors++;
+            if (i < size-1 && grid->grid[(i+1)*size + j] == '_') free_neighbors++;
+            if (j > 0 && grid->grid[i*size + (j-1)] == '_') free_neighbors++;
+            if (j < size-1 && grid->grid[i*size + (j+1)] == '_') free_neighbors++;
+
+            // diagonales si tu veux les compter aussi :
+            // if (i>0 && j>0 && grid->grid[(i-1)*size+(j-1)]=='_') free_neighbors++;
+            // ...
+
+            if (free_neighbors < min_neighbors) {
+                min_neighbors = free_neighbors;
+                best_i = i;
+                best_j = j;
+            }
+        }
+    }
+
+    if (best_i == -1 || best_j == -1) {
+        fprintf(stderr, "takuzu: error: grid_choice failed unexpectedly!\n");
+        exit(EXIT_FAILURE);
+    }
+
+    choice_t c;
+    c.row = best_i;
+    c.column = best_j;
+    c.choice = (rand() % 2) ? '1' : '0'; // choix aléatoire parmi '0' et '1'
+    return c;
 }
-
-/////////////////////////////////////////////////////////////////////////////////////////////:
-choice_t grid_choice(grid_t *grid) {
-    choice_t choice;
-    int nombre_best_rows;
-    int nombre_best_cols;
-    int *best_rows = best_rows_for_choice(grid, &nombre_best_rows);
-    int *best_cols = best_columns_for_choice(grid, &nombre_best_cols);
-
-    choice.row = aleatory_value_intList(best_rows, nombre_best_rows);
-    choice.column = aleatory_value_intList(best_cols, nombre_best_cols);
-    choice.choice = zero_or_one();
-    printf("[DEBUG] grid_choice() => ");
-    grid_choice_print(choice, stdout);
-
-    // À la fin, libération de la mémoire :
-    free(best_rows);
-    free(best_cols);
-
-    return choice;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////// */
-
-
-
-
-
-
 
 
 grid_t *grid_solver_backtrack_one_solution(grid_t *grid) {
@@ -141,9 +142,9 @@ grid_t *grid_solver_backtrack_one_solution(grid_t *grid) {
         // branche morte, on ne continue pas dans cette direction
         return NULL;
     }
-    printf("[DEBUG] The grid is consistent after heuristics! Grid after heuristics is:\n");
-    grid_print(grid, stdout);
-    printf("\n");
+    //printf("[DEBUG] The grid is consistent after heuristics! Grid after heuristics is:\n");
+    //grid_print(grid, stdout);
+    //printf("\n");
 
     int size = grid->size;
     bool filled = true;
@@ -186,10 +187,10 @@ grid_t *grid_solver_backtrack_one_solution(grid_t *grid) {
         }
 
         grid_choice_apply(&copy, local_choice);
-        printf("[DEBUG] Attempting choice:\n");
-        grid_choice_print(local_choice, stdout);
-        grid_print(&copy, stdout);
-        printf("\n");
+        //printf("[DEBUG] Attempting choice:\n");
+        //grid_choice_print(local_choice, stdout);
+        //grid_print(&copy, stdout);
+        //printf("\n");
 
         // Vérifier la consistance avant récursion
         if (!is_consistent(&copy)) {

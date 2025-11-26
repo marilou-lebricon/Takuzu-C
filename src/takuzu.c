@@ -14,6 +14,7 @@ typedef struct {
     FILE *output_stream;
 } config_t; // typedef pour simplifier l’utilisation de la structure (évite d’écrire "struct" partout)
 
+
 void print_help() {
     printf("Usage: takuzu [-a|-o FILE|-h] FILE\n"
            "       takuzu -g[SIZE] [-u|-o FILE|-h]\n"
@@ -103,13 +104,13 @@ int main(int argc, char **argv) {
         return EXIT_FAILURE;
     }
 
-    // Si en mode générateur (-g) :
+    // génération de grilles
     if (config.generator_mode) {
         grid_t g;
         grid_allocate(&g, config.grid_size);
 
         printf("Generating a Takuzu grid of size %d...\n", config.grid_size);
-        grid_generation(&g);
+        grid_generation(&g, config.unique);
 
         fprintf(config.output_stream, "Generated Takuzu grid of size %d:\n\n", config.grid_size);
         grid_print(&g, config.output_stream);
@@ -122,25 +123,19 @@ int main(int argc, char **argv) {
         return EXIT_SUCCESS;
     }
 
-
-    // Si en mode solveur (par défaut), vérifier la présence d’un fichier d'entrée
+    // MODE SOLVEUR
     if (!config.generator_mode) {
         if (optind >= argc) {
             printf("takuzu: error: no input grid given!\n");
             return EXIT_FAILURE;
         }
         config.input_file = argv[optind];
-        // On ne fait rien avec ce fichier pour l’instant, car la consigne dit que les actions peuvent être vides
-
-
-        // DEBUT DU TEST :
 
         grid_t g = {.grid = NULL, .size = 0};
-
         file_parser(&g, config.input_file);  // Charge la grille
 
         printf("Grid loaded from %s:\n\n", config.input_file);
-        grid_print(&g, stdout);  // Affiche la grille
+        grid_print(&g, stdout);
 
         printf("\n");
 
@@ -150,16 +145,7 @@ int main(int argc, char **argv) {
             return EXIT_FAILURE;
         }
 
-
-        /*
-        bool changed = false;
-        do { // boucle do while pour appliquer toutes les heuristiques une première fois ...
-            changed = apply_heuristics(&g);
-        } while(changed); // ... puis recommence tant que la grille est modifiée par les heuristiques
-        */
-
-        //----------------------------------
-        grid_t *solution = grid_solver(&g, config.all ? 'A' : 'O');  // 'O' = une solution, 'A' = toutes solutions
+        grid_t *solution = grid_solver(&g, config.all ? 'A' : 'O');
         if (solution) {
             printf("Solution found:\n");
             grid_print(solution, stdout);
@@ -169,43 +155,13 @@ int main(int argc, char **argv) {
             printf("No solution exists for this grid.\n");
         }
 
-        //---------------------
-
-        /*
-        // Après application des heuristiques, on vérifie une nouvelle fois la consistence
-        if (!is_consistent(&g)) {
-            fprintf(stderr, "Error: The grid is inconsistent after heuristics.\n");
-            grid_free(&g);
-            return EXIT_FAILURE;
-
-        } else {
-            printf("The grid is consistent after heuristics!\n");
-
-        // Ici, la grille est consistante et simplifiée par heuristiques, on considère que c’est un succès
-        printf("Grid simplified successfully.\n");
-
-
-        if (is_valid(&g)) { // Vérification de la validité de la grille (rarement le cas à ce stade après avoir juste appliquer les heuristics)
-            printf("In addition to being simplified, the grid is valid!\n");
-        }
-
-        // affichage de la grille finale
-        printf("Here is the simplified grid:\n\n");
-        grid_print(&g, stdout);
-
-        grid_free(&g); // Libère la mémoire si elle a été allouée
-
-        }
-        */
-
-        // FIN DU TEST
-
-        // Nettoyage
+        // FIN MODE SOLVEUR
         if (config.output_stream != stdout) {
             fclose(config.output_stream);
         }
 
+        grid_free(&g); // Nettoyage mémoire
+
         return EXIT_SUCCESS;
     }
 }
-
