@@ -2,6 +2,7 @@ INCLUDEDIR=../include
 CFLAGS=-std=c11 -Wall -Wextra -g
 CPPFLAGS=-I$(INCLUDEDIR)
 CC = gcc
+LDFLAGS=
 
 all: takuzu
 

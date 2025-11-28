@@ -1,20 +1,5 @@
 #include "takuzu.h"
 
-
-// Déclaration du typedef ici car la structure est uniquement utilisée dans takuzu.c
-// inutile donc de l'exposer dans takuzu.h
-
-typedef struct {
-    bool all;
-    bool unique;
-    bool generator_mode;
-    int grid_size;
-    char *input_file;
-    char *output_file;
-    FILE *output_stream;
-} config_t; // typedef pour simplifier l’utilisation de la structure (évite d’écrire "struct" partout)
-
-
 void print_help() {
     printf("Usage: takuzu [-a|-o FILE|-h] FILE\n"
            "       takuzu -g[SIZE] [-u|-o FILE|-h]\n"
@@ -24,6 +9,15 @@ void print_help() {
            "-o FILE, --output     write output to FILE\n"
            "-u, --unique          generate a grid with unique solution\n"
            "-h, --help            display this help and exit\n");
+}
+
+
+static bool is_number(const char *s) {
+    if (!s || !*s) return false;
+    for (int i = 0; s[i]; i++) {
+        if (!isdigit((unsigned char)s[i])) return false;
+    }
+    return true;
 }
 
 int main(int argc, char **argv) {
@@ -62,12 +56,23 @@ int main(int argc, char **argv) {
 
             case 'g':
                 config.generator_mode = true;
+
+                const char *size_arg = NULL;
                 if (optarg != NULL) {
-                    config.grid_size = atoi(optarg);
+                    size_arg = optarg;
                 } else if (argv[optind] && argv[optind][0] != '-') {
-                    config.grid_size = atoi(argv[optind]);
+                    size_arg = argv[optind];
                     optind++;
                 }
+
+                if (size_arg != NULL) {
+                    if (!is_number(size_arg)) {
+                        fprintf(stderr, "takuzu: error: invalid argument for -g: %s\n", size_arg);
+                        return EXIT_FAILURE;
+                    }
+                    config.grid_size = atoi(size_arg);
+                }
+
                 if (!valid_grid_size(config.grid_size)) {
                     fprintf(stderr, "takuzu: error: invalid grid size %d!\n", config.grid_size);
                     return EXIT_FAILURE;
@@ -126,7 +131,7 @@ int main(int argc, char **argv) {
     // MODE SOLVEUR
     if (!config.generator_mode) {
         if (optind >= argc) {
-            printf("takuzu: error: no input grid given!\n");
+            fprintf(stderr,"takuzu: error: no input grid given!\n");
             return EXIT_FAILURE;
         }
         config.input_file = argv[optind];

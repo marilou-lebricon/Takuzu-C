@@ -8,9 +8,9 @@ clean :
 	cd src ; make clean
 	rm -f doc/*.aux doc/*.log doc/*.out doc/*.toc
 
-help :
-	@echo "Usage :"
-	@echo " make [all]\t\tBuild the software"
-	@echo " make report\t\tBuild the report PDF"
-	@echo " make help\t\tDisplay this help"
-	@echo " make clean\t\tDestroy Build Files"
+help:
+	@printf "Usage:\n"
+	@printf " make [all]\t\tBuild the software\n"
+	@printf " make report\t\tBuild the report PDF\n"
+	@printf " make help\t\tDisplay this help\n"
+	@printf " make clean\t\tDestroy Build Files\n"
