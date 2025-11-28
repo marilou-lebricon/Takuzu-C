@@ -6,10 +6,10 @@
 // #include <stdlib.h>    // malloc, free, exit, etc.
 // #include <stdbool.h>   // bool
 
-#include <getopt.h>    // getopt_long
-#include <unistd.h>    // access, getopt, etc.
-#include <math.h>      // math functions si besoin
-#include <err.h>       // err()
+#include <getopt.h>
+#include <unistd.h>
+#include <math.h>
+#include <err.h>
 
 
 #include "grid.h" // pour les headers, is_consistent, grit_t etc

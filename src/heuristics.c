@@ -1,16 +1,5 @@
 #include "heuristics.h"
 
-/* Les deux heuristiques suivantes : two_consecutive_zeros_ones et half_zeros_ones 
-sont les deux heuriistiques obligatoires pour respecter la consigne de la sous-tâche 5.
-Apply_heuristics : est la fonction (également obligatoire) pour appliquer chaque heuristique à la grille.
-
-
-Heuristique 1 : two_consecutive_zeros_ones :
-regarde dans chaque ligne (resp. colonne) si il y a deux '0' (resp. '1') consécutifs,
-dans ce cas si la case avant les deux '0' (resp. '1') est vide ('_') alors cette case sera remplie par un '1' (resp. '0'),
-de même pour la case après les deux '0' (resp. '1') consécutifs
-*/
-
 bool two_consecutive_zeros_ones(grid_t *g) {
     int size = g->size;
     bool changed_grid = false;
@@ -107,13 +96,6 @@ void fill_column(grid_t *g, int col, char value, bool *changed) { // rempli les 
 
 
 
-/* 
-Heuristique 2 : half_zeros_ones
-Je regarde si il y a dans la grille la moitié des cellules qui sont remplies par des '0' (respecivement des '1').
-Si c'est le cas, ça veut dire que le reste des cellules seront remplies par des '1' (respectivement des '0')
-pour assurer la consistence de la grille.
-*/
-
 bool half_zeros_ones(grid_t *g) {
     bool changed_grid = false;
     int size = g->size;
@@ -162,12 +144,6 @@ bool half_zeros_ones(grid_t *g) {
     return changed_grid; // false si l'heuristique n'a pas modifié la grille
 }
 
-
-
-/*Heuristique bonus : sandwich_value :
-Regarde dans chaque ligne (resp. colonne) si une cellule vide '_' est comprise entre deux cellules
-contenant toutes les deux un '0' (resp. un '1'). 
-Dans ce cas la cellule vide '_' sera remplie par un '1' (resp. '0') */
 
 bool sandwich_value(grid_t *g) {
     int size = g->size;

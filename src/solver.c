@@ -28,57 +28,6 @@ void grid_choice_print(const choice_t choice, FILE *fd) {
     fprintf(fd, "choice: row=%d, column=%d, bit=%c\n", choice.row, choice.column, choice.choice);
 }
 
-/*
- * Choisit une cellule vide '_' et un bit (0 ou 1) aléatoire.
- * Je pourrai remplacer la logique de sélection par une heuristique plus fine plus tard 
- (j'en ai commcée une, laissée en brouillon dans un fichier .txt)
-
-*/
-
-/*
-choice_t grid_choice(grid_t *grid) {
-    if (grid == NULL || grid->grid == NULL) {
-        fprintf(stderr, "takuzu: error: grid_choice called with unallocated grid!\n");
-        exit(EXIT_FAILURE);
-    }
-
-    int size = grid->size;
-    int empty_count = 0;
-
-    // Compter les cellules vides
-    for (int i = 0; i < size * size; i++) {
-        if (grid->grid[i] == '_')
-            empty_count++;
-    }
-
-    if (empty_count == 0) {
-        fprintf(stderr, "takuzu: error: no empty cells left in grid_choice!\n");
-        exit(EXIT_FAILURE);
-    }
-
-    // Choix aléatoire d'une cellule vide
-    int target = rand() % empty_count;
-    int count = 0;
-
-    for (int i = 0; i < size; i++) {
-        for (int j = 0; j < size; j++) {
-            if (grid->grid[i * size + j] == '_') {
-                if (count == target) {
-                    choice_t c;
-                    c.row = i;
-                    c.column = j;
-                    c.choice = (rand() % 2) ? '1' : '0'; // '0' ou '1'
-                    return c;
-                }
-                count++;
-            }
-        }
-    }
-
-    fprintf(stderr, "takuzu: error: grid_choice failed unexpectedly!\n");
-    exit(EXIT_FAILURE);
-}
-*/
 
 choice_t grid_choice(grid_t *grid) {
     if (!grid || !grid->grid) {
@@ -87,24 +36,19 @@ choice_t grid_choice(grid_t *grid) {
     }
 
     int size = grid->size;
-    int min_neighbors = size * size; // init grand
+    int min_neighbors = size*size + 1;
     int best_i = -1, best_j = -1;
 
+    // Parcours des cellules vides
     for (int i = 0; i < size; i++) {
         for (int j = 0; j < size; j++) {
-            if (grid->grid[i * size + j] != '_')
-                continue;
+            if (grid->grid[i*size + j] != '_') continue;
 
-            // compter les voisins libres autour
             int free_neighbors = 0;
             if (i > 0 && grid->grid[(i-1)*size + j] == '_') free_neighbors++;
             if (i < size-1 && grid->grid[(i+1)*size + j] == '_') free_neighbors++;
             if (j > 0 && grid->grid[i*size + (j-1)] == '_') free_neighbors++;
             if (j < size-1 && grid->grid[i*size + (j+1)] == '_') free_neighbors++;
-
-            // diagonales si tu veux les compter aussi :
-            // if (i>0 && j>0 && grid->grid[(i-1)*size+(j-1)]=='_') free_neighbors++;
-            // ...
 
             if (free_neighbors < min_neighbors) {
                 min_neighbors = free_neighbors;
@@ -114,15 +58,22 @@ choice_t grid_choice(grid_t *grid) {
         }
     }
 
+    // Sécurité : s'il reste des cellules vides mais que best_i n'a jamais été assigné
     if (best_i == -1 || best_j == -1) {
-        fprintf(stderr, "takuzu: error: grid_choice failed unexpectedly!\n");
-        exit(EXIT_FAILURE);
+        // Choisir **n’importe quelle cellule vide** (aléatoire)
+        for (int i = 0; i < size*size; i++) {
+            if (grid->grid[i] == '_') {
+                best_i = i / size;
+                best_j = i % size;
+                break;
+            }
+        }
     }
 
     choice_t c;
     c.row = best_i;
     c.column = best_j;
-    c.choice = (rand() % 2) ? '1' : '0'; // choix aléatoire parmi '0' et '1'
+    c.choice = (rand() % 2) ? '1' : '0';
     return c;
 }
 
@@ -142,9 +93,6 @@ grid_t *grid_solver_backtrack_one_solution(grid_t *grid) {
         // branche morte, on ne continue pas dans cette direction
         return NULL;
     }
-    //printf("[DEBUG] The grid is consistent after heuristics! Grid after heuristics is:\n");
-    //grid_print(grid, stdout);
-    //printf("\n");
 
     int size = grid->size;
     bool filled = true;
@@ -187,10 +135,6 @@ grid_t *grid_solver_backtrack_one_solution(grid_t *grid) {
         }
 
         grid_choice_apply(&copy, local_choice);
-        //printf("[DEBUG] Attempting choice:\n");
-        //grid_choice_print(local_choice, stdout);
-        //grid_print(&copy, stdout);
-        //printf("\n");
 
         // Vérifier la consistance avant récursion
         if (!is_consistent(&copy)) {
@@ -216,27 +160,23 @@ grid_t *grid_solver_backtrack_one_solution(grid_t *grid) {
 }
 
 
+#define MAX_SOLUTIONS 10
 
 void grid_solver_backtrack_all_solutions(grid_t *grid, int *solution_count) {
-    if (!grid) 
+    if (!grid)
         return;
 
-    // Application des heuristiques
+
+    // Appliquer les heuristiques
     bool changed;
     do {
         changed = apply_heuristics(grid);
     } while (changed);
 
-    // vérification de la cohérence après heuristiques (branche morte si incohérente)
-    if (!is_consistent(grid)) {
-        return ; // branche morte, on ne continue pas
-    }
+    // Vérifier cohérence après heuristiques
+    if (!is_consistent(grid))
+        return; // branche morte
 
-    //printf("[DEBUG] Grid consistent after heuristics (ALL SOLUTIONS). Current grid:\n");
-    //grid_print(grid, stdout);
-    //printf("\n");
-
-    // vérification : si la grille est remplie ou non
     int size = grid->size;
     bool filled = true;
     for (int k = 0; k < size * size; k++) {
@@ -246,32 +186,34 @@ void grid_solver_backtrack_all_solutions(grid_t *grid, int *solution_count) {
         }
     }
 
-    // Si remplie et valide --> solution trouvée
+    // Si la grille est remplie et valide
     if (filled) {
         if (is_valid(grid)) {
             (*solution_count)++;
-            printf("Solution %d\n", *solution_count);
-            printf("Grid for solution %d\n", *solution_count);
+            printf("Solution %d:\n", *solution_count);
             grid_print(grid, stdout);
+            
             printf("\n");
         }
-        return; // retourner pour continuer à explorer d'autres branches
+
+        // Limite de solutions
+        if (*solution_count >= MAX_SOLUTIONS) {
+            printf("The grid has a number of solutions greater than or equal to %d\n", MAX_SOLUTIONS);
+            return;
+        }
+        return;
     }
 
-    // Sinon grille incomplète --> choisir une cellule
+    // Choisir une cellule vide
     choice_t choice = grid_choice(grid);
+    if (grid->grid[choice.row * size + choice.column] != '_')
+        return; // sécurité : pas de progression possible
 
+    // Essayer les deux valeurs possibles
     for (int attempt = 0; attempt < 2; attempt++) {
-
         choice_t local_choice = choice;
-
-        // Inverser la valeur pour le second essai
-        if (attempt == 1) {
+        if (attempt == 1)
             local_choice.choice = (local_choice.choice == '0' ? '1' : '0');
-        }
-
-        //printf("[DEBUG] Attempting choice (ALL SOLUTIONS):\n");
-        //grid_choice_print(local_choice, stdout);
 
         // Copier la grille
         grid_t copy;
@@ -281,17 +223,11 @@ void grid_solver_backtrack_all_solutions(grid_t *grid, int *solution_count) {
         // Appliquer le choix
         grid_choice_apply(&copy, local_choice);
 
-        //printf("[DEBUG] Grid after applying choice:\n");
-        //grid_print(&copy, stdout);
-        //printf("\n");
-
-        // vérification de la cohérence avant récursion
-        if (is_consistent(&copy)) {
-            // 9) Récursion
+        // Vérifier cohérence avant récursion
+        if (is_consistent(&copy) && *solution_count < MAX_SOLUTIONS)
             grid_solver_backtrack_all_solutions(&copy, solution_count);
-        }
 
-        // Retour arrière : libérer copie
+        // Libérer copie
         free(copy.grid);
     }
 }
@@ -308,7 +244,9 @@ grid_t *grid_solver(grid_t *grid, const char mode) {
         int solution_count = 0;
         printf("Searching for all solutions...\n\n");
         grid_solver_backtrack_all_solutions(grid, &solution_count);
-        printf("Number of solutions: %d\n", solution_count);
+        if (solution_count < MAX_SOLUTIONS) {
+            printf("Number of solutions: %d\n", solution_count);
+        }
         return NULL; // la consigne dit que grid_solver peut retourner NULL dans ce mode
 
     } 
@@ -317,68 +255,3 @@ grid_t *grid_solver(grid_t *grid, const char mode) {
         return NULL;
     }
 }
-
-
-/*
-grid_t *grid_solver(grid_t *grid, const char mode) {
-
-    if (!grid) {
-        fprintf(stderr, "takuzu: error: grid_solver called with NULL grid\n");
-        return NULL;
-    }
-
-    if (mode == 'o') {
-        // Mode "toutes solutions"
-        printf("[DEBUG] Starting grid_solver in 'all solutions' mode\n");
-        int solution_count = 0;
-        grid_solver_all_solutions_backtrack(grid, &solution_count);
-        printf("Nombre de solutions : %d\n", solution_count);
-        return NULL; // retourne NULL car toutes les solutions ont été affichées
-    }
-
-    // Mode classique : recherche d'une seule solution
-
-    printf("[DEBUG] Starting grid_solver (mode=%c)\n", mode);
-
-    int size = grid->size;
-    bool filled = false;
-    choice_t choice;
-
-    do {
-
-        bool changed = false;
-        do { // boucle do while pour appliquer toutes les heuristiques une première fois ...
-            changed = apply_heuristics(grid);
-        } while(changed); // ... puis recommence tant que la grille est modifiée par les heuristiques
-
-        filled = true;
-        for (int k = 0; k<size*size; k++) {
-            if (grid->grid[k] == '_') {
-                filled = false;
-                break;
-            }
-        }
-        if (!filled) { // si grille non-remplie --> faire choix arbitraire
-            grid_t gd;
-            gd.grid = NULL; // initialisation avant copie
-            grid_copy(grid, &gd); // copie de la grille d'origine
-
-            choice = grid_choice(&gd); // <- passe un pointeur
-            grid_choice_apply(&gd, choice); // <- passe un pointeur
-
-            bool changed = false;
-            do { // boucle do while pour appliquer toutes les heuristiques une première fois ...
-                changed = apply_heuristics(&gd);
-            } while(changed); // ... puis recommence tant que la grille est modifiée par les heuristiques
-
-            // recopier le résultat dans la grille principale :
-            memcpy(grid->grid, gd.grid, grid->size * grid->size * sizeof(char));
-            free(gd.grid); // libérer la mémoire de la copie
-
-        }
-
-    } while(!filled);
-    
-    return grid;
-}
-    */

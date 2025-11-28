@@ -5,26 +5,6 @@ bool valid_grid_size(int size) {
 }
 
 
-
-/* 
-Paramètres de process_line :
-grid_t *g,                     // La grille dans laquelle on stocke les données
-char *line,                    // Ligne à traiter (caractères significatifs uniquement)
-int line_length,               // Nombre de caractères significatifs dans cette ligne
-int index_significative_line,  // Indice de la ligne dans la grille
-bool *determined_size,         // Est-ce que la taille de la grille est déjà connue ?
-int *grid_size,                // Taille de la grille (sera déterminée dynamiquement)
-bool *grid_allocated,          // Indique si la mémoire de la grille a été allouée
-char *filename,                // Nom du fichier (pour afficher les erreurs)
-int index_file_line            // Ligne actuelle dans le fichier (pour afficher les erreurs)
-
-Cette fonction traite une ligne significative d’un fichier de grille Takuzu. Elle :
-- Détermine la taille de la grille si ce n’est pas encore fait.
-- Vérifie que la ligne est bien formée (bonne longueur).
-- Alloue la mémoire pour la grille si nécessaire.
-- Enregistre les caractères de la ligne dans la grille.
-*/
-
 void process_line(grid_t *g, char *line, int line_length, int index_significative_line,
                   bool *determined_size, int *grid_size, bool *grid_allocated,
                   char *filename, int index_file_line) {
