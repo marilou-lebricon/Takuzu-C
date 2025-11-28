@@ -1,0 +1,392 @@
+\documentclass[a4paper,11pt]{article}
+
+% ===== PACKAGES =====
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{amsmath, amssymb}
+\usepackage{enumitem}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+% Hyperref sans cadres rouges
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks = false,
+    pdfborder = {0 0 0}
+}
+
+% ===== TITRE =====
+\title{LLP -- Projet Takuzu \\ \large Rapport Final}
+\author{Marilou Lebricon}
+\date{Novembre 2025}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+% =========================================
+\section{Introduction}
+Dans ce rapport, je présente la version finale de mon projet de Takuzu réalisé dans le cadre du cours de LLP.
+L’objectif de ce travail était de développer en langage C un programme capable de :
+\begin{itemize}
+    \item générer des grilles de Takuzu ;
+    \item résoudre automatiquement des grilles à l'aide d'heuristiques et d'un Bactracking ;
+    \item vérifier la validité et l’unicité d’une solution ;
+    \item exécuter un ensemble complet de tests fonctionnels et de performance.
+\end{itemize}
+
+Ce devoir final consiste à fournir un code propre, robuste, documenté, ainsi qu’un rapport détaillant les heuristiques utilisées, l’algorithme de génération de grilles et les améliorations apportées depuis la version précédente.
+
+% =========================================
+\section{Heuristiques implémentées \emph{(heuristics.c)}}
+
+Dans ce projet, j'ai implémenté plusieurs heuristiques permettant de déduire des valeurs dans la grille sans avoir recours au backtracking. Ces heuristiques appliquent directement les règles du Takuzu et réduisent considérablement l'espace de recherche lors de la résolution.
+
+\subsection{Heuristique 1 : deux valeurs identiques consécutives}
+
+La première heuristique que j'ai mise en place, \texttt{two\_consecutive\_zeros\_ones}, applique l'une des règles fondamentales du Takuzu : il est interdit d'avoir trois valeurs identiques consécutives dans une ligne ou une colonne.
+
+L'heuristique parcourt chaque ligne et chaque colonne et détecte toute occurrence de deux \texttt{0} ou deux \texttt{1} consécutifs.  
+Lorsque c'est le cas, je complète automatiquement la case précédente ou suivante si elle est vide (\texttt{\_}), avec la valeur opposée.
+
+\bigskip
+Exemples :
+
+\begin{center}
+\begin{tabular}{c c}
+\textbf{En ligne} & \hspace{1cm} \textbf{En colonne} \\[4mm]
+$0 \; 0 \; \_ \quad \Rightarrow \quad 0 \; 0 \; 1$ &
+\hspace{1cm} $\begin{array}{c}0\\0\\\_\end{array} \quad \Rightarrow \quad \begin{array}{c}0\\0\\1\end{array}$ \\[8mm]
+$\_ \; 0 \; 0 \quad \Rightarrow \quad 1 \; 0 \; 0$ &
+\hspace{1cm} $\begin{array}{c}\_\\0\\0\end{array} \quad \Rightarrow \quad \begin{array}{c}1\\0\\0\end{array}$ \\[8mm]
+$1 \; 1 \; \_ \quad \Rightarrow \quad 1 \; 1 \; 0$ &
+\hspace{1cm} $\begin{array}{c}1\\1\\\_\end{array} \quad \Rightarrow \quad \begin{array}{c}1\\1\\0\end{array}$ \\[8mm]
+$\_ \; 1 \; 1 \quad \Rightarrow \quad 0 \; 1 \; 1$ &
+\hspace{1cm} $\begin{array}{c}\_\\1\\1\end{array} \quad \Rightarrow \quad \begin{array}{c}0\\1\\1\end{array}$ \\[4mm]
+\end{tabular}
+\end{center}
+
+\bigskip
+Cette heuristique permet de détecter des motifs simples mais très fréquents, ce qui aide à remplir de nombreuses cases dès les premières étapes.
+
+
+
+
+\subsection{Heuristique 2 : moitié de zéros et de uns}
+
+La seconde heuristique obligatoire, \texttt{half\_zeros\_ones}, utilise une autre règle du Takuzu : chaque ligne et chaque colonne doit contenir exactement la moitié de \texttt{'0'} et la moitié de \texttt{'1'}.
+
+Pour chaque ligne et colonne, je compte le nombre de zéros et de uns déjà placés.  
+Si une ligne contient déjà \(\frac{n}{2}\) zéros (où \(n\) est la taille de la grille), alors toutes les cases encore vides doivent forcément être des uns.  
+Inversement, si la moitié des cases sont déjà des uns, je remplis toutes les cases vides avec des zéros.
+
+Cette heuristique complète efficacement toutes les lignes ou colonnes dont l’équilibrage est presque achevé.
+
+\subsection{Heuristique bonus : valeur « sandwich »}
+
+J'ai implémenté une heuristique supplémentaire, \texttt{sandwich\_value}, qui exploite le fait qu'une case vide ne peut pas être identique aux deux cases voisines qui l'encadrent.
+
+Ainsi, si une case vide est encadrée par deux zéros, elle doit être un \texttt{1} ; si elle est encadrée par deux uns, elle doit être un \texttt{0}.
+
+\bigskip
+Exemples :
+
+\begin{center}
+\begin{tabular}{c c}
+\textbf{En ligne} & \hspace{1cm} \textbf{En colonne} \\[4mm]
+$0 \; \_ \; 0 \quad \Rightarrow \quad 0 \; 1 \; 0$ &
+\hspace{1cm} $\begin{array}{c}0\\\_\\0\end{array} \quad \Rightarrow \quad \begin{array}{c}0\\1\\0\end{array}$ \\[8mm]
+$1 \; \_ \; 1 \quad \Rightarrow \quad 1 \; 0 \; 1$ &
+\hspace{1cm} $\begin{array}{c}1\\\_\\1\end{array} \quad \Rightarrow \quad \begin{array}{c}1\\0\\1\end{array}$ \\[4mm]
+\end{tabular}
+\end{center}
+
+\bigskip
+
+Cette heuristique constitue une déduction simple mais efficace permettant d'éviter les triples identiques.
+
+
+\subsection{Fonction d'application des heuristiques}
+
+La fonction \texttt{apply\_heuristics} applique toutes les heuristiques définies sur la grille dans un seul appel. Son rôle est de remplir automatiquement les cases de la grille lorsque des déductions simples sont possibles, selon les règles du Takuzu.
+
+\medskip
+Concrètement, elle procède ainsi :
+\begin{itemize}
+    \item Elle appelle successivement \texttt{two\_consecutive\_zeros\_ones}, \texttt{half\_zeros\_ones} et \texttt{sandwich\_value}.
+    \item Chaque heuristique examine la grille et remplit certaines cases si les conditions sont remplies.
+    \item La variable \texttt{changed} est mise à \texttt{true} si au moins une case a été modifiée par l'une des heuristiques.
+\end{itemize}
+
+\medskip
+Ainsi, un seul appel à \texttt{apply\_heuristics} peut appliquer plusieurs heuristiques sur la même grille, et donc remplir plusieurs cases en une seule passe. Cependant, chaque heuristique n'est appliquée qu'une seule fois par appel. 
+
+\medskip
+Dans le programme principal, on utilise généralement une boucle pour répéter les appels jusqu'à ce qu'aucune modification ne soit possible :
+
+\begin{verbatim}
+bool changed;
+do {
+    changed = apply_heuristics(&grille);
+} while (changed);
+\end{verbatim}
+
+Cependant, cela ne suffit pas à résoudre la plupart des grilles. Cette approche garantit seulement que toutes les déductions simples sont appliquées avant de passer à des stratégies plus complexes, comme le backtracking (qui aidera à la résolution complète des grilles) ou la génération complète de grilles.
+
+
+\section{Résolution de grille \& Backtracking \emph{(solver.c)}}
+
+La résolution des grilles de Takuzu dans ce projet combine l'application d'heuristiques simples et une stratégie de backtracking pour traiter les cas où les heuristiques seules ne suffisent pas.
+
+\subsection{Application des heuristiques avant backtracking}
+
+Avant de se lancer dans le backtracking, le solveur applique de manière répétée toutes les heuristiques définies (\texttt{two\_consecutive\_zeros\_ones}, \texttt{half\_zeros\_ones}, \texttt{sandwich\_value}) tant que des cases peuvent être remplies :
+
+\begin{verbatim}
+bool changed;
+do {
+    changed = apply_heuristics(&grid);
+} while (changed);
+\end{verbatim}
+
+Cette étape permet de remplir automatiquement un maximum de cases sans avoir à deviner leur valeur, réduisant ainsi l'espace de recherche nécessaire pour le backtracking.
+
+\subsection{Backtracking pour une solution unique}
+
+Si la grille n'est pas complète après application des heuristiques, le solveur choisit une cellule vide et tente successivement les valeurs \texttt{'0'} et \texttt{'1'} :
+
+\begin{itemize}
+    \item Une copie profonde de la grille est créée pour chaque tentative.
+    \item La valeur choisie est appliquée avec \texttt{grid\_choice\_apply}.
+    \item La grille est vérifiée pour sa cohérence avec \texttt{is\_consistent}.
+    \item Si la grille reste cohérente, le solveur appelle récursivement la fonction de backtracking.
+\end{itemize}
+
+La récursion se poursuit jusqu'à trouver une grille complète et valide ou jusqu'à épuisement des possibilités.  
+
+La fonction \texttt{grid\_solver\_backtrack\_one\_solution} renvoie un pointeur vers la grille solution si elle existe, ou \texttt{NULL} sinon.
+
+\subsection{Backtracking pour toutes les solutions}
+
+Pour trouver toutes les solutions possibles, la fonction \texttt{grid\_solver\_backtrack\_all\_solutions} procède de manière similaire, mais au lieu de s'arrêter après la première solution, elle :
+
+\begin{itemize}
+    \item Compte et affiche chaque solution valide trouvée (affiche "Number of solutions: 0" s'il n'y en a pas).
+    \item Continue la recherche en explorant toutes les autres branches possibles.
+\end{itemize}
+
+Cette approche permet de déterminer le nombre total de solutions pour une grille donnée et de vérifier l'unicité de la solution.
+
+\subsection{Choix des cellules à remplir \emph{(grid\_choice)}}
+
+Le choix des cellules vides à remplir dans le backtracking est fait par la fonction \texttt{grid\_choice} :
+
+\begin{itemize}
+    \item Elle cherche une cellule vide ayant le moins de voisins vides pour limiter les branches mortes.
+    \item Si plusieurs cellules ont le même nombre minimal de voisins vides, l'une d'elles est choisie aléatoirement.
+    \item La valeur à tester (\texttt{'0'} ou \texttt{'1'}) est également choisie aléatoirement, et inversée lors du second essai (dans le backtracking) si le premier échoue.
+\end{itemize}
+
+Cette stratégie optimise le backtracking en réduisant le nombre de cellules choisies de manière arbitraire. En ciblant d’abord les cases les plus “contraignantes” et en appliquant les heuristiques avant de tester des valeurs, le solveur évite d’explorer inutilement des branches qui conduiraient rapidement à des grilles inconsistantes. Cela permet d’accélérer la résolution et de limiter le retour arrière.
+
+\subsection{Résumé de la stratégie de résolution \emph{(grid\_solver)}}
+
+La fonction grid\_solver prend en entrée un pointeur vers une grille grid\_t* à résoudre et un caractère mode indiquant si l’on cherche une seule solution ('O') ou toutes les solutions ('A').
+Le solveur combine l'application d'heuristiques simples et le backtracking pour résoudre les grilles de Takuzu de manière efficace. La stratégie se déroule en deux phases principales :
+
+\begin{enumerate}
+    \item \textbf{Application des heuristiques :}  
+    Les fonctions \texttt{two\_consecutive\_zeros\_ones},  \texttt{half\_zeros\_ones} et \texttt{sandwich\_value} sont appliquées de manière répétée tant que des cases peuvent être remplies.  
+    Cette étape permet de remplir automatiquement un maximum de cases sans avoir à deviner leur valeur, réduisant ainsi l'espace de recherche nécessaire pour le backtracking.
+
+    \item \textbf{Backtracking :}  
+    Si la grille n'est pas complète après application des heuristiques, le solveur procède par récursion :
+    \begin{itemize}
+        \item Il choisit une cellule vide via la fonction \texttt{grid\_choice}, qui privilégie les cellules les plus contraintes pour limiter les branches mortes.
+        \item Pour chaque valeur possible (\texttt{'0'} ou \texttt{'1'}), une copie profonde de la grille est créée, le choix est appliqué sur cette copie et la cohérence est vérifiée avec \texttt{is\_consistent}.
+        \item Si la grille reste cohérente, la fonction de backtracking est appelée récursivement sur cette copie.
+        \item Si aucune valeur n'est compatible pour cette cellule, la fonction retourne \texttt{NULL} (branche morte).
+    \end{itemize}
+\end{enumerate}
+
+\medskip
+\noindent
+\textbf{Modes de fonctionnement du solveur :}  
+La fonction \texttt{grid\_solver} supporte deux modes principaux :
+\begin{itemize}
+    \item \texttt{'O'} : recherche \textbf{d'une seule solution}. La fonction retourne un pointeur vers la grille solution si elle existe (renvoie NULL sinon).
+    \item \texttt{'A'} : recherche \textbf{de toutes les solutions}. Le solveur parcourt toutes les branches et affiche chaque solution trouvée. Le nombre total de solutions est compté et affiché, et la fonction retourne \texttt{NULL}.
+\end{itemize}
+
+\medskip
+\noindent
+\textbf{Remarque sur l’optimisation :}  
+Chaque tentative de backtracking est effectuée sur une copie de la grille, ce qui garantit un retour arrière sûr mais consomme de la mémoire et du temps pour créer/libérer ces copies.  
+Une optimisation possible serait de travailler directement sur la grille originale, en appliquant les choix et en les annulant lors du retour arrière, ce qui réduirait légèrement le temps de calcul mais nécessiterait une gestion plus attentive pour éviter toute incohérence.
+
+
+
+% =========================================
+\section{Génération de grilles \emph{(generate.c)}}
+
+\subsection{Mode de génération : unique vs au moins une solution}
+
+La fonction \texttt{grid\_generation} propose deux modes de génération selon le type de grille souhaité :  
+
+\subsubsection*{Mode unique (unicité garantie)}
+
+Dans ce mode, chaque grille générée possède exactement une solution valide. La stratégie adoptée est la suivante :
+
+\begin{enumerate}
+    \item La grille est remplie complètement avec le solveur (\texttt{grid\_solver}).
+    \item Une liste de positions aléatoires est créée pour déterminer l'ordre de retrait des cases.
+    \item Pour chaque case choisie :
+    \begin{itemize}
+        \item On retire la valeur en plaçant un \texttt{\_}.
+        \item On teste si l'autre valeur possible (\texttt{'0'} ou \texttt{'1'}) permettrait de créer une solution alternative en appelant le solveur sur une copie temporaire.
+        \item Si une autre solution existe, la case est remise à sa valeur originale afin de conserver l'unicité.
+    \end{itemize}
+    \item La procédure continue jusqu'à avoir testé toutes les positions ou jusqu'à dépasser le délai maximum (\texttt{MAX\_SECONDS}).
+\end{enumerate}
+
+\textbf{Pourquoi un délai maximum ?}  
+
+La vérification de l'unicité à chaque case retirée peut devenir très coûteuse en temps pour des grilles de grande taille ou dans des configurations très contraignantes.  
+Le délai maximum (\texttt{MAX\_SECONDS}) permet de limiter la durée de génération et d’éviter que le programme se bloque indéfiniment à essayer de retirer des cases tout en conservant l'unicité.  
+Si ce délai est atteint, la génération s'arrête et la grille obtenue contient moins de cases vides, mais reste valide et unique jusqu'à ce point (il peut être impossible d’atteindre exactement une grille remplie à N \% si trop de cases sont "indispensables" pour garder l’unicité). 
+
+\subsubsection*{Mode « au moins une solution »}
+
+Ce mode garantit seulement que la grille possède au moins une solution. La stratégie est la suivante :
+
+\begin{enumerate}
+    \item La grille est initialisée vide et remplie complètement avec le solveur.
+    \item Une liste de positions aléatoires est créée.
+    \item Les cases sont retirées progressivement :
+    \begin{itemize}
+        \item Après chaque retrait, le nombre de solutions est vérifié en utilisant \texttt{grid\_count\_solutions}.
+        \item Si aucune solution n’existe, la valeur originale est remise.
+        \item Sinon, la case reste vide.
+    \end{itemize}
+    \item Le processus continue jusqu'à atteindre un pourcentage minimal de remplissage (\texttt{N\%}) ou avoir testé toutes les positions.
+\end{enumerate}
+
+\bigskip
+\noindent
+\textbf{Résumé comparatif :}
+
+\begin{center}
+\begin{tabular}{|l|c|c|}
+\hline
+ & \textbf{Mode unique} & \textbf{Mode au moins une solution} \\
+\hline
+Unicité de la solution & Oui & Non garanti \\
+\hline
+Complexité du calcul & Élevée (vérifications répétées) & Faible (seulement solvabilité) \\
+\hline
+Temps de génération & Plus long & Plus rapide \\
+\hline
+Délai maximal & Nécessaire pour limiter la durée & Non nécessaire \\
+\hline
+Usage recommandé & Grilles nécessitant unicité & Grilles à solvabilité minimale \\
+\hline
+\end{tabular}
+\end{center}
+
+
+\subsection{Complexité et limitations de l’algorithme}
+
+La génération de grilles, et en particulier le mode unique, présente une complexité importante due aux vérifications d’unicité :
+
+\begin{itemize}
+    \item \textbf{Remplissage initial :} la grille complète est générée par le solveur. Pour une grille de taille $n \times n$, le backtracking a une complexité exponentielle dans le pire cas, mais l’application d’heuristiques réduit considérablement l’espace de recherche.
+    
+    \item \textbf{Retrait progressif des cases :} chaque case vide peut nécessiter une vérification d’unicité en testant l’autre valeur possible. Cette étape implique de générer une copie temporaire de la grille et d’appeler le solveur à nouveau. Ainsi, pour $k$ cases à tester, le coût peut atteindre $O(k \cdot T_{\text{solveur}})$, où $T_{\text{solveur}}$ est le temps nécessaire pour résoudre une grille complète.
+    
+    \item \textbf{Mode au moins une solution :} la complexité est plus faible, car il suffit de vérifier qu’au moins une solution existe pour chaque case retirée. On évite donc les calculs d’unicité.
+    
+    \item \textbf{Délai maximum (\texttt{MAX\_SECONDS}) :} il est essentiel pour limiter le temps de calcul, car pour des grilles de grande taille ($n \ge 16$), le nombre de combinaisons à tester devient énorme. Sans cette limite, l’algorithme pourrait rester bloqué pendant des minutes voire des heures.
+\end{itemize}
+
+\bigskip
+\noindent
+\textbf{Observations pratiques :}
+
+\begin{itemize}
+    \item Pour $n \le 16$ (grille de taille au plus $16 \times 16$), la génération reste raisonnablement rapide (quelques secondes).
+    \item Pour $n = 32$ ou $64$, le temps de génération (même pour le mode "au moins une solution") augmente fortement, car le nombre de positions à tester et la profondeur des appels récursifs du solveur deviennent très grands.
+    \item L’utilisation des heuristiques est cruciale pour rendre le processus exploitable. Sans elles, le backtracking complet pour des grandes grilles serait impraticable.
+    \item Le délai maximum agit comme un compromis : il permet d’obtenir une grille valide et unique partielle plutôt que de bloquer le programme indéfiniment.
+\end{itemize}
+
+
+\section{Améliorations du code et des performances}
+
+
+\subsection{Optimisation de grid\_choice}
+Pour optimiser ce backtracking, au lieu de faire un choix aléatoire de cellule avec \texttt{grid\_choice}, j'ai décidé d'utiliser une heuristique basée sur les voisins des cellules vides. L’idée est de choisir en priorité les cellules ayant le moins de voisins encore vides, afin de réduire les risques de conflits et d’optimiser le processus de backtracking. Cette méthode permet au solver de remplir plus rapidement la grille tout en conservant un aspect aléatoire, en tirant au hasard parmi les cellules les plus “contraignantes”. Pour les grilles de grande taille (32×32 ou 64×64), cette approche améliore significativement l’efficacité de la génération.
+
+\subsection{Ajout du backtracking}
+
+Dans les premières versions, l'application des heuristiques seules suffisait pour remplir certaines cases simples, mais ne permettait pas de résoudre la majorité des grilles.  
+En particulier, pour les grilles de taille moyenne à grande, de nombreuses cases restaient indéterminées même après l'application répétée de toutes les heuristiques.
+
+Pour résoudre ce problème, j'ai intégré un mécanisme de \textbf{backtracking} :
+
+\begin{itemize}
+    \item Le backtracking intervient après application des heuristiques, sur les cases encore vides.
+    \item Pour chaque cellule vide, le solveur tente successivement les valeurs \texttt{'0'} et \texttt{'1'}.
+    \item À chaque tentative, la cohérence de la grille est vérifiée avec \texttt{is\_consistent}. Si elle reste cohérente, le backtracking se poursuit récursivement.
+    \item Cette approche garantit qu'une solution complète peut être trouvée lorsque les heuristiques seules ne suffisent pas.
+\end{itemize}
+
+Grâce à cette amélioration, le programme peut désormais résoudre toutes les grilles générées, indépendamment de leur complexité, tout en conservant l'efficacité des heuristiques pour les déductions simples.\\
+
+
+\subsection{Amélioration de la génération}
+
+Dans la version de "Assignment 1", le remplissage aléatoire remplissait rapidement les cases avec \texttt{'0'} ou \texttt{'1'} choisies aléatoirement, en vérifiant la cohérence après chaque insertion avec \texttt{is\_consistent}.  
+
+Si cette méthode était très rapide, elle présentait un problème majeur pour les grandes grilles : la probabilité qu'une grille complète respecte toutes les contraintes du Takuzu diminuait fortement avec la taille.  
+Ainsi, pour des grilles supérieures à 16×16, il était presque certain que la grille générée n’avait **aucune solution** valide, ce qui rendait la méthode inutile pour des tailles importantes.
+
+Cette limitation a motivé le passage à une génération basée sur le solver et un retrait progressif de cases, afin de garantir que chaque grille produite ait au moins une solution valide, en plus de rajouter un mode pour générer des grilles avec une unique solution (même si mon algorithme de génération est extrêmement long pour des grilles de taille $32 \times 32$ et $64 \times 64$).
+
+\subsection{Ce qui reste à être amélioré}
+
+
+\noindent \textbf{Gestion mémoire :}  
+La création de copies de grilles pour le backtracking consomme beaucoup de mémoire. Une approche consistant à travailler directement sur la grille originale avec retour arrière  pourrait réduire la consommation mémoire et accélérer le calcul.\\
+
+\textbf{\textit{Commentaire} :} Je ne l'ai pas fait volontairement pour respecter au mieux la consigne et utiliser \texttt{grid\_copy} qui nous a été imposé de construire, et aussi pour assurer une sécurité lors de mon implémentation.\\
+
+\noindent \textbf{Stratégies plus avancées :}  
+Certaines grilles restent difficiles à générer ou à résoudre rapidement.  
+L'intégration de heuristiques plus complexes ou de méthodes d’optimisation pourrait réduire le recours au backtracking complet et accélérer la génération.\\
+
+\textbf{\textit{Idée d'optimisation} :} 
+Utiliser une approche "\textit{divide and conquer}" pour la génération :  
+au lieu de remplir toute la grille au hasard, diviser la grille en sous-blocs, générer des solutions partielles cohérentes dans chaque bloc, puis les assembler.  
+Cela permet de réduire le recours au backtracking global et de mieux contrôler l’unicité et la cohérence de la grille.\\
+    
+
+Ces améliorations pourraient constituer la base d’une prochaine version plus performante et plus robuste.
+    
+
+\section{Conclusion}
+
+Ce projet m'a permis de mettre en pratique les concepts de logique et de programmation enseignés dans le cours de LLP, en développant un solveur et un générateur de grilles de Takuzu en langage C.  
+
+L'approche combinant heuristiques et backtracking s'est révélée efficace pour résoudre et générer des grilles, même de taille relativement importante. Les heuristiques ont permis de remplir rapidement de nombreuses cases sans recherche exhaustive, tandis que le backtracking assurait la complétude et la validité des solutions.  
+
+La génération de grilles avec unicité de solution, bien que coûteuse en temps de calcul, garantit des grilles cohérentes et exploitables, tandis que le mode "au moins une solution" offre une alternative un peu plus rapide pour générer des grilles avec au moins une solution. L'expérience a également mis en évidence l'importance des optimisations, notamment la gestion mémoire et la méthode à suivre pour la génération de grille.  
+
+En conclusion, ce projet illustre la combinaison efficace de méthodes heuristiques et de recherche exhaustive pour résoudre des problèmes combinatoires, tout en offrant des pistes d'amélioration pour optimiser le générateur et le solveur de Takuzu dans des versions futures.
+
+\end{document}
